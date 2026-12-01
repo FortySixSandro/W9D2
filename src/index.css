@@ -1,49 +1,23 @@
-/* Mobile first: le regole base valgono per il telefono,
-   le media query con min-width le adattano agli schermi più grandi */
+/* Solo quello che Bootstrap non ha: altezze precise in px/em.
+   Mobile first: la regola base vale per il telefono, le media query per schermi più grandi */
 
-/* Il footer resta in fondo alla pagina anche se il contenuto è corto */
-.page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.page main {
-  flex-grow: 1;
-}
-
-/* Sezione di benvenuto */
-.welcome h1 {
-  font-size: clamp(1.6rem, 5vw, 2.2rem);
-  font-weight: 300;
-}
-
-/* Box della copertina: altezza fissa, quello che esce viene nascosto */
+/* Box della copertina: altezza fissa (overflow-hidden è una classe Bootstrap nel JSX) */
 .cover-box {
   height: 230px;
-  overflow: hidden;
 }
 
-/* Titolo: massimo 2 righe, così tutte le card sono alte uguali */
+/* Titolo: spazio per 2 righe esatte (2 × 1.3), così le card sono alte uguali */
 .book-title {
-  font-size: 0.8rem;
   line-height: 1.3;
   height: 2.6em;
-  overflow: hidden;
 }
 
-.card-text {
-  font-size: 0.8rem;
-}
-
-/* Tablet: card più larghe → copertine più alte */
 @media (min-width: 768px) {
   .cover-box {
     height: 320px;
   }
 }
 
-/* Desktop grande */
 @media (min-width: 1200px) {
   .cover-box {
     height: 380px;
