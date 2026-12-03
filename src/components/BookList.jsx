@@ -1,68 +1,102 @@
 import { Component } from 'react'
-import { Button, ButtonGroup, Col, Container, Row } from 'react-bootstrap'
+import { Col, Container, Row } from 'react-bootstrap'
 import BookCard from './BookCard'
+import SearchBar from './SearchBar'
+import PriceFilter from './PriceFilter'
+import SortButtons from './SortButtons'
+import CommentArea from './CommentArea'
 
-// Componente a classe: lo stato ricorda quale ordinamento è attivo
+// Componente a classe: tiene nello stato TUTTE le scelte dell'utente
+// (testo cercato, prezzo massimo, ordinamento) e le passa ai figli tramite props
 class BookList extends Component {
   constructor(props) {
     super(props)
     this.state = {
+      search: '',
+      maxPrice: 'all',
       sortBy: 'title',
-    }
-  }
-
-  // Restituisce lo stile del bottone: pieno se è l'ordinamento attivo, solo bordo se no
-  getVariant(name) {
-    if (this.state.sortBy === name) {
-      return 'dark'
-    } else {
-      return 'outline-dark'
+      selectedBook: null, // il libro di cui guardare le recensioni (null = nessuno)
     }
   }
 
   render() {
-    // Copia dell'array con lo spread: sort() modifica l'array, e le props non si modificano
-    const sortedBooks = [...this.props.books]
+    // 1. FILTRO PER TITOLO: tengo solo i libri il cui titolo contiene il testo cercato.
+    //    toLowerCase() su entrambi così la ricerca non distingue maiuscole e minuscole
+    const searchText = this.state.search.toLowerCase()
+    let books = this.props.books.filter((book) =>
+      book.title.toLowerCase().includes(searchText),
+    )
 
+    // 2. FILTRO PER PREZZO: solo se l'utente ha scelto un limite
+    if (this.state.maxPrice !== 'all') {
+      const limit = Number(this.state.maxPrice)
+      books = books.filter((book) => book.price <= limit)
+    }
+
+    // 3. ORDINAMENTO: filter() ha già creato un array nuovo, quindi posso ordinarlo
+    //    senza toccare le props
     if (this.state.sortBy === 'title') {
-      sortedBooks.sort((a, b) => a.title.localeCompare(b.title))
+      books.sort((a, b) => a.title.localeCompare(b.title))
     } else if (this.state.sortBy === 'priceAsc') {
-      sortedBooks.sort((a, b) => a.price - b.price)
+      books.sort((a, b) => a.price - b.price)
     } else if (this.state.sortBy === 'priceDesc') {
-      sortedBooks.sort((a, b) => b.price - a.price)
+      books.sort((a, b) => b.price - a.price)
+    }
+
+    // 4. COSA MOSTRARE: la griglia, oppure un messaggio se non c'è nessun risultato
+    let content
+    if (books.length === 0) {
+      content = <p className="text-center text-secondary">Nessun libro trovato.</p>
+    } else {
+      content = (
+        <Row>
+          {books.map((book) => (
+            // Mobile first: 2 card per riga (6/12), 3 da md (4/12), 4 da lg (3/12)
+            <Col xs={6} md={4} lg={3} className="mb-4" key={book.asin}>
+              <BookCard book={book} onSelect={() => this.setState({ selectedBook: book })} />
+            </Col>
+          ))}
+        </Row>
+      )
+    }
+
+    // 5. FINESTRA RECENSIONI: esiste solo se è stato scelto un libro
+    let commentArea = null
+    if (this.state.selectedBook !== null) {
+      commentArea = (
+        <CommentArea
+          book={this.state.selectedBook}
+          onClose={() => this.setState({ selectedBook: null })}
+        />
+      )
     }
 
     return (
       <Container className="mb-5">
-        <ButtonGroup size="sm" className="mb-3">
-          <Button
-            variant={this.getVariant('title')}
-            onClick={() => this.setState({ sortBy: 'title' })}
-          >
-            Titolo
-          </Button>
-          <Button
-            variant={this.getVariant('priceAsc')}
-            onClick={() => this.setState({ sortBy: 'priceAsc' })}
-          >
-            Prezzo ↑
-          </Button>
-          <Button
-            variant={this.getVariant('priceDesc')}
-            onClick={() => this.setState({ sortBy: 'priceDesc' })}
-          >
-            Prezzo ↓
-          </Button>
-        </ButtonGroup>
-
         <Row>
-          {sortedBooks.map((book) => (
-            // Mobile first: 2 card per riga (6/12), 3 da md (4/12), 4 da lg (3/12)
-            <Col xs={6} md={4} lg={3} className="mb-4" key={book.asin}>
-              <BookCard book={book} />
-            </Col>
-          ))}
+          <Col xs={12} md={6} className="mb-3">
+            <SearchBar
+              value={this.state.search}
+              onSearch={(text) => this.setState({ search: text })}
+            />
+          </Col>
+          <Col xs={12} md={6} className="mb-3">
+            <PriceFilter
+              value={this.state.maxPrice}
+              onPriceChange={(price) => this.setState({ maxPrice: price })}
+            />
+          </Col>
         </Row>
+
+        <SortButtons
+          sortBy={this.state.sortBy}
+          onSort={(type) => this.setState({ sortBy: type })}
+        />
+
+        <p className="small text-secondary">{books.length} libri trovati</p>
+
+        {content}
+        {commentArea}
       </Container>
     )
   }
