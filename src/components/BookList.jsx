@@ -15,7 +15,7 @@ class BookList extends Component {
       search: '',
       maxPrice: 'all',
       sortBy: 'title',
-      selectedBook: null, // il libro di cui guardare le recensioni (null = nessuno)
+      selectedAsin: null, // l'asin del libro selezionato (null = nessuno)
     }
   }
 
@@ -51,23 +51,16 @@ class BookList extends Component {
       content = (
         <Row>
           {books.map((book) => (
-            // Mobile first: 2 card per riga (6/12), 3 da md (4/12), 4 da lg (3/12)
-            <Col xs={6} md={4} lg={3} className="mb-4" key={book.asin}>
-              <BookCard book={book} onSelect={() => this.setState({ selectedBook: book })} />
+            // Mobile first: 2 card per riga (6/12), 3 da lg (4/12)
+            <Col xs={6} lg={4} className="mb-4" key={book.asin}>
+              <BookCard
+                book={book}
+                isSelected={book.asin === this.state.selectedAsin}
+                onSelect={() => this.setState({ selectedAsin: book.asin })}
+              />
             </Col>
           ))}
         </Row>
-      )
-    }
-
-    // 5. FINESTRA RECENSIONI: esiste solo se è stato scelto un libro
-    let commentArea = null
-    if (this.state.selectedBook !== null) {
-      commentArea = (
-        <CommentArea
-          book={this.state.selectedBook}
-          onClose={() => this.setState({ selectedBook: null })}
-        />
       )
     }
 
@@ -95,8 +88,17 @@ class BookList extends Component {
 
         <p className="small text-secondary">{books.length} libri trovati</p>
 
-        {content}
-        {commentArea}
+        <Row>
+          <Col xs={12} md={8}>
+            {content}
+          </Col>
+
+          <Col xs={12} md={4} className="order-first order-md-last mb-4">
+            <div className="sticky-top">
+              <CommentArea asin={this.state.selectedAsin} />
+            </div>
+          </Col>
+        </Row>
       </Container>
     )
   }

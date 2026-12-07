@@ -23,8 +23,8 @@ const CommentList = ({ comments, onDelete }) => {
     <ListGroup className="mb-3">
       {comments.map((comment) => (
         <ListGroup.Item key={comment._id} className="d-flex justify-content-between gap-2">
-          <div>
-            <div className="text-warning">{getStars(comment.rate)}</div>
+          <div className='text-break'>
+            <div className="text-b">{getStars(comment.rate)}</div>
             <p className="mb-1">{comment.comment}</p>
             <small className="text-secondary">{comment.author}</small>
           </div>

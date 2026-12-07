@@ -1,12 +1,18 @@
 import { Button, Card } from 'react-bootstrap'
 
 // Card di un libro: riceve il libro e la funzione da chiamare per aprire le recensioni
-const BookCard = ({ book, onSelect }) => {
+const BookCard = ({ book, isSelected, onSelect }) => {
   // 11.96 → "11.96" → "11,96 €"
   const price = book.price.toFixed(2).replace('.', ',') + ' €'
 
+  // Se la card è quella selezionata, aggiungo un bordo rosso più spesso
+  let cardClass = ''
+  if (isSelected) {
+    cardClass = 'border-danger border-3'
+  }
+
   return (
-    <Card>
+    <Card className={cardClass}>
       <div className="cover-box overflow-hidden">
         <Card.Img variant="top" src={book.img} alt={book.title} />
       </div>
